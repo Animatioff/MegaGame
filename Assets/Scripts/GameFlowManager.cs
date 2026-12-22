@@ -1,0 +1,319 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+
+public class GameFlowManager : MonoBehaviour
+{
+    private enum GameState { MainMenu, Gameplay, PauseMenu, ConsoleView }
+
+    [System.Serializable]
+    public struct ShowcaseCameraPoint
+    {
+        public Transform point;
+        public Transform lookAtTarget;
+    }
+
+    [Header("»грок и камера")]
+    public Transform mainCamera;
+    public Transform playerCameraAnchor;
+    public PlayerController playerController;
+    public MouseLook mouseLook;
+
+    [Header("Ўоурум консолей")]
+    public ShowcaseCameraPoint[] showcasePoints;
+    public float viewDuration = 5f;
+    public float fadeDuration = 0.7f;
+
+    [Header("UI панели")]
+    public CanvasGroup fadeOverlay;
+    public GameObject mainMenuPanel;
+    public GameObject pauseMenuPanel;
+    public GameObject settingsPanel;
+    public GameObject consoleHudPanel;
+
+    [Header("UI консоли")]
+    public TMP_Text consoleTitleText;
+    public TMP_Text consoleDescriptionText;
+    public TMP_Text consoleFactsText;
+    public Image exitHoldFillImage;
+    public TMP_Text exitHoldLabel;
+    public float holdEscToExitSeconds = 3f;
+
+    [Header("јудио и настройки")]
+    public AudioSource musicSource;
+    public Slider musicVolumeSlider;
+
+    private GameState currentState = GameState.MainMenu;
+    private GameState stateBeforeSettings = GameState.MainMenu;
+    private ConsoleStation activeConsole;
+    private Coroutine showcaseRoutine;
+    private Coroutine transitionRoutine;
+    private float escHoldTimer = 0f;
+    private bool isTransitioning = false;
+
+    private const string MusicVolumeKey = "RetroGames_MusicVolume";
+
+    void Start()
+    {
+        float savedVolume = PlayerPrefs.GetFloat(MusicVolumeKey, 0.7f);
+        if (musicSource != null) musicSource.volume = savedVolume;
+        if (musicVolumeSlider != null)
+        {
+            musicVolumeSlider.value = savedVolume;
+            musicVolumeSlider.onValueChanged.AddListener(SetMusicVolume);
+        }
+
+        SetPanels(mainMenu: true, pause: false, settings: false, consoleHud: false);
+        SetCursorLocked(false);
+        SetPlayerControl(false);
+
+        currentState = GameState.MainMenu;
+        showcaseRoutine = StartCoroutine(ShowcaseLoop());
+    }
+
+    void Update()
+    {
+        if (isTransitioning) return;
+
+        switch (currentState)
+        {
+            case GameState.Gameplay:
+                if (Input.GetKeyDown(KeyCode.Escape))
+                {
+                    OpenPauseMenu();
+                }
+                break;
+
+            case GameState.PauseMenu:
+                if (Input.GetKeyDown(KeyCode.Escape))
+                {
+                    if (settingsPanel != null && settingsPanel.activeSelf)
+                        CloseSettings();
+                    else
+                        ResumeGameplay();
+                }
+                break;
+
+            case GameState.ConsoleView:
+                HandleConsoleExitHold();
+                break;
+        }
+    }
+
+    public void OnStartGameClicked()
+    {
+        if (isTransitioning) return;
+        if (showcaseRoutine != null) StopCoroutine(showcaseRoutine);
+        if (transitionRoutine != null) StopCoroutine(transitionRoutine);
+        transitionRoutine = StartCoroutine(TransitionToGameplay());
+    }
+
+    public void OpenSettings()
+    {
+        stateBeforeSettings = currentState;
+        if (settingsPanel != null) settingsPanel.SetActive(true);
+        if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
+        if (pauseMenuPanel != null) pauseMenuPanel.SetActive(false);
+    }
+
+    public void CloseSettings()
+    {
+        if (settingsPanel != null) settingsPanel.SetActive(false);
+        if (mainMenuPanel != null) mainMenuPanel.SetActive(stateBeforeSettings == GameState.MainMenu);
+        if (pauseMenuPanel != null) pauseMenuPanel.SetActive(stateBeforeSettings == GameState.PauseMenu);
+    }
+
+    public void QuitGame()
+    {
+        Application.Quit();
+    }
+
+    public void ResumeGameplay()
+    {
+        if (isTransitioning) return;
+        currentState = GameState.Gameplay;
+        SetPanels(false, false, false, false);
+        SetCursorLocked(true);
+        SetPlayerControl(true);
+    }
+
+    public void SetMusicVolume(float value)
+    {
+        if (musicSource != null) musicSource.volume = value;
+        PlayerPrefs.SetFloat(MusicVolumeKey, value);
+    }
+
+    public void EnterConsole(ConsoleStation station)
+    {
+        if (isTransitioning || station == null) return;
+        if (transitionRoutine != null) StopCoroutine(transitionRoutine);
+        transitionRoutine = StartCoroutine(TransitionToConsole(station));
+    }
+
+    private void OpenPauseMenu()
+    {
+        currentState = GameState.PauseMenu;
+        SetPlayerControl(false);
+        SetCursorLocked(false);
+        SetPanels(false, true, false, false);
+    }
+
+    private void HandleConsoleExitHold()
+    {
+        if (Input.GetKey(KeyCode.Escape))
+        {
+            escHoldTimer += Time.deltaTime;
+            float progress = Mathf.Clamp01(escHoldTimer / holdEscToExitSeconds);
+            UpdateExitHoldUI(progress, true);
+
+            if (escHoldTimer >= holdEscToExitSeconds)
+            {
+                escHoldTimer = 0f;
+                UpdateExitHoldUI(0f, false);
+                if (transitionRoutine != null) StopCoroutine(transitionRoutine);
+                transitionRoutine = StartCoroutine(TransitionToGameplay());
+            }
+        }
+        else if (escHoldTimer > 0f)
+        {
+            escHoldTimer = Mathf.MoveTowards(escHoldTimer, 0f, Time.deltaTime * 2f);
+            UpdateExitHoldUI(escHoldTimer / holdEscToExitSeconds, escHoldTimer > 0.01f);
+        }
+    }
+
+    private void UpdateExitHoldUI(float progress, bool isHolding)
+    {
+        if (exitHoldFillImage != null) exitHoldFillImage.fillAmount = progress;
+        if (exitHoldLabel != null)
+        {
+            float left = Mathf.Max(0f, holdEscToExitSeconds * (1f - progress));
+            int secondsLeft = Mathf.CeilToInt(left);
+            exitHoldLabel.text = isHolding
+                ? $"”держивайте Esc... {secondsLeft} с"
+                : "”держивайте Esc (3 с) дл€ выхода";
+        }
+    }
+
+    private IEnumerator ShowcaseLoop()
+    {
+        int index = 0;
+        while (currentState == GameState.MainMenu && showcasePoints != null && showcasePoints.Length > 0)
+        {
+            ShowcaseCameraPoint entry = showcasePoints[index % showcasePoints.Length];
+            if (entry.point != null && mainCamera != null)
+            {
+                mainCamera.SetParent(null);
+                mainCamera.SetPositionAndRotation(entry.point.position, entry.point.rotation);
+
+                if (entry.lookAtTarget != null)
+                {
+                    mainCamera.LookAt(entry.lookAtTarget.position);
+                }
+            }
+
+            yield return Fade(0f);
+            yield return new WaitForSeconds(viewDuration);
+            yield return Fade(1f);
+
+            index++;
+        }
+    }
+
+    private IEnumerator TransitionToGameplay()
+    {
+        isTransitioning = true;
+        yield return Fade(1f);
+
+        activeConsole = null;
+        SetPanels(false, false, false, false);
+
+        if (mainCamera != null && playerCameraAnchor != null)
+        {
+            mainCamera.SetParent(playerCameraAnchor, false);
+            mainCamera.localPosition = Vector3.zero;
+            mainCamera.localRotation = Quaternion.identity;
+        }
+
+        if (mouseLook != null) mouseLook.SyncRotationFromCurrent();
+
+        currentState = GameState.Gameplay;
+        SetPlayerControl(true);
+        SetCursorLocked(true);
+
+        yield return Fade(0f);
+        isTransitioning = false;
+    }
+
+    private IEnumerator TransitionToConsole(ConsoleStation station)
+    {
+        isTransitioning = true;
+        SetPlayerControl(false);
+        SetCursorLocked(false);
+
+        yield return Fade(1f);
+
+        activeConsole = station;
+        if (consoleTitleText != null) consoleTitleText.text = $"{station.consoleTitle} Ч {station.gameTitle}";
+        if (consoleDescriptionText != null) consoleDescriptionText.text = station.description;
+        if (consoleFactsText != null) consoleFactsText.text = station.facts;
+
+        escHoldTimer = 0f;
+        UpdateExitHoldUI(0f, false);
+
+        if (mainCamera != null && station.seatCameraTarget != null)
+        {
+            mainCamera.SetParent(station.seatCameraTarget, false);
+            mainCamera.localPosition = Vector3.zero;
+            mainCamera.localRotation = Quaternion.identity;
+
+            if (station.cameraLookTarget != null)
+            {
+                mainCamera.LookAt(station.cameraLookTarget.position);
+            }
+        }
+
+        currentState = GameState.ConsoleView;
+        SetPanels(false, false, false, true);
+
+        yield return Fade(0f);
+        isTransitioning = false;
+    }
+
+    private IEnumerator Fade(float targetAlpha)
+    {
+        if (fadeOverlay == null) yield break;
+
+        float startAlpha = fadeOverlay.alpha;
+        float elapsed = 0f;
+
+        while (elapsed < fadeDuration)
+        {
+            elapsed += Time.deltaTime;
+            fadeOverlay.alpha = Mathf.Lerp(startAlpha, targetAlpha, elapsed / fadeDuration);
+            yield return null;
+        }
+
+        fadeOverlay.alpha = targetAlpha;
+    }
+
+    private void SetPanels(bool mainMenu, bool pause, bool settings, bool consoleHud)
+    {
+        if (mainMenuPanel != null) mainMenuPanel.SetActive(mainMenu);
+        if (pauseMenuPanel != null) pauseMenuPanel.SetActive(pause);
+        if (settingsPanel != null) settingsPanel.SetActive(settings);
+        if (consoleHudPanel != null) consoleHudPanel.SetActive(consoleHud);
+    }
+
+    private void SetPlayerControl(bool enabled)
+    {
+        if (playerController != null) playerController.CanMove = enabled;
+        if (mouseLook != null) mouseLook.CanLook = enabled;
+    }
+
+    private void SetCursorLocked(bool locked)
+    {
+        Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
+        Cursor.visible = !locked;
+    }
+}

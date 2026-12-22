@@ -2,33 +2,37 @@ using UnityEngine;
 
 public class MouseLook : MonoBehaviour
 {
-    public float mouseSensitivity = 2f; // чувствительность мыши
-    public Transform playerBody;        // сюда перетащите объект игрока (Capsule)
+    public float mouseSensitivity = 2f;
+    public Transform playerBody;
+    public Transform cameraHolder;
 
-    private float verticalRotation = 0f; // накопленный наклон вверх/вниз
+    public bool CanLook { get; set; } = false;
 
-    void Start()
+    private float verticalRotation = 0f;
+
+    public void SyncRotationFromCurrent()
     {
-        // ѕр€чем курсор и запираем его в центре экрана
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+        if (cameraHolder == null || playerBody == null) return;
+
+        float pitch = cameraHolder.localEulerAngles.x;
+        if (pitch > 180f) pitch -= 360f;
+        verticalRotation = Mathf.Clamp(pitch, -90f, 90f);
+
+        playerBody.rotation = Quaternion.Euler(0f, playerBody.eulerAngles.y, 0f);
+        cameraHolder.localRotation = Quaternion.Euler(verticalRotation, 0f, 0f);
     }
 
     void Update()
     {
-        // ƒвижение мыши с прошлого кадра
+        if (!CanLook || playerBody == null || cameraHolder == null) return;
+
         float mouseX = Input.GetAxis("Mouse X") * mouseSensitivity;
         float mouseY = Input.GetAxis("Mouse Y") * mouseSensitivity;
 
-        // √оризонталь: крутим тело игрока вокруг вертикальной оси
         playerBody.Rotate(Vector3.up * mouseX);
 
-        // ¬ертикаль: накапливаем угол и зажимаем его,
-        // чтобы нельз€ было крутить камеру через спину
         verticalRotation -= mouseY;
         verticalRotation = Mathf.Clamp(verticalRotation, -90f, 90f);
-
-        // ѕримен€ем наклон к камере (скрипт висит на камере)
-        transform.localRotation = Quaternion.Euler(verticalRotation, 0f, 0f);
+        cameraHolder.localRotation = Quaternion.Euler(verticalRotation, 0f, 0f);
     }
 }
