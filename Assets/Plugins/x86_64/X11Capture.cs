@@ -1,3 +1,4 @@
+#if UNITY_STANDALONE_LINUX || UNITY_EDITOR_LINUX
 using System;
 using System.Runtime.InteropServices;
 
@@ -44,3 +45,5 @@ public sealed class X11Capture : IDisposable
         }
     }
 }
+
+#endif

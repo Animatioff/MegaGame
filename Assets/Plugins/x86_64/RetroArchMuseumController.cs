@@ -19,55 +19,58 @@ public sealed class RetroArchMuseumController : MonoBehaviour
     public int initialWidth  = 640;
     public int initialHeight = 480;
 
-    [Header("Виртуальный дисплей")]
-    public string virtualDisplay = ":99";
-
     [Header("Отладка")]
     public bool logInput = false;
 
-    private Process _retroarch;
+#if UNITY_STANDALONE_LINUX || UNITY_EDITOR_LINUX
+    [Header("Виртуальный дисплей (Linux)")]
+    public string virtualDisplay = ":99";
     private Process _xvfb;
-    private X11Capture _capture;
+    private X11Capture _x11Capture;
+    private string _currentDisplay;
+#endif
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+    private WinCapture _winCapture;
+#endif
+
+    private Process _retroarch;
     private Texture2D _texture;
     private IntPtr _bufferPtr = IntPtr.Zero;
     private int _w, _h;
     private bool _capturing;
     private bool _launched;
-    private string _currentDisplay;
 
-    private struct KeyBinding
+    private static readonly KeyCode[] Keys = new[]
     {
-        public KeyCode Key;
-        public string Keysym;
-        public KeyBinding(KeyCode k, string ks) { Key = k; Keysym = ks; }
-    }
-
-    private static readonly KeyBinding[] Bindings = new[]
-    {
-        new KeyBinding(KeyCode.UpArrow,    "Up"),
-        new KeyBinding(KeyCode.DownArrow,  "Down"),
-        new KeyBinding(KeyCode.LeftArrow,  "Left"),
-        new KeyBinding(KeyCode.RightArrow, "Right"),
-        new KeyBinding(KeyCode.W, "w"),
-        new KeyBinding(KeyCode.S, "s"),
-        new KeyBinding(KeyCode.A, "a"),
-        new KeyBinding(KeyCode.D, "d"),
-        new KeyBinding(KeyCode.X, "x"),
-        new KeyBinding(KeyCode.Space, "space"),
-        new KeyBinding(KeyCode.Z, "z"),
-        new KeyBinding(KeyCode.C, "c"),
-        new KeyBinding(KeyCode.V, "v"),
-        new KeyBinding(KeyCode.Return, "Return"),
-        new KeyBinding(KeyCode.KeypadEnter, "Return"),
-        new KeyBinding(KeyCode.RightShift, "Shift_R"),
-        new KeyBinding(KeyCode.Q, "q"),
-        new KeyBinding(KeyCode.E, "e"),
-        new KeyBinding(KeyCode.Alpha1, "1"),
-        new KeyBinding(KeyCode.Alpha2, "2"),
-        new KeyBinding(KeyCode.Alpha3, "3"),
-        new KeyBinding(KeyCode.Alpha4, "4"),
+        KeyCode.UpArrow, KeyCode.DownArrow, KeyCode.LeftArrow, KeyCode.RightArrow,
+        KeyCode.W, KeyCode.S, KeyCode.A, KeyCode.D,
+        KeyCode.Space, KeyCode.C, KeyCode.X, KeyCode.Z, KeyCode.V,
+        KeyCode.Return, KeyCode.RightShift, KeyCode.Q, KeyCode.E,
+        KeyCode.Alpha1, KeyCode.Alpha2, KeyCode.Alpha3, KeyCode.Alpha4,
     };
 
+#if UNITY_STANDALONE_LINUX || UNITY_EDITOR_LINUX
+    private static readonly string[] Keysyms = new[]
+    {
+        "Up", "Down", "Left", "Right",
+        "w", "s", "a", "d",
+        "space", "c", "x", "z", "v",
+        "Return", "Shift_R", "q", "e",
+        "1", "2", "3", "4",
+    };
+#endif
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+    private static readonly int[] Vks = new[]
+    {
+        0x26, 0x28, 0x25, 0x27,             // VK_UP, DOWN, LEFT, RIGHT
+        0x57, 0x53, 0x41, 0x44,             // W, S, A, D
+        0x20, 0x43, 0x58, 0x5A, 0x56,       // SPACE, C, X, Z, V
+        0x0D, 0xA1, 0x51, 0x45,             // RETURN, RSHIFT, Q, E
+        0x31, 0x32, 0x33, 0x34,             // 1, 2, 3, 4
+    };
+#endif
+
+#if UNITY_STANDALONE_LINUX || UNITY_EDITOR_LINUX
     private static readonly object _displayLock = new object();
 
     private string FindFreeDisplay()
@@ -90,48 +93,41 @@ public sealed class RetroArchMuseumController : MonoBehaviour
         try { File.Delete($"/tmp/.X{n}-lock"); } catch { }
         try { File.Delete($"/tmp/.X11-unix/X{n}"); } catch { }
     }
+#endif
 
     private void OnEnable()
     {
         AssignExistingTexture();
-        if (!_launched)
-        {
-            _launched = true;
-            StartCoroutine(LaunchRoutine());
-        }
+        if (!_launched) { _launched = true; StartCoroutine(LaunchRoutine()); }
     }
 
-    private void OnDisable()
-    {
-        Cleanup();
-        _launched = false;
-    }
-
-    private void Start() { }
-
-    public void StopRendering()
-    {
-        Cleanup();
-        _launched = false;
-    }
+    private void OnDisable() { Cleanup(); _launched = false; }
+    public void StopRendering() { Cleanup(); _launched = false; }
 
     private string WriteHiddenConfig()
     {
         string cfgPath = Path.Combine(Application.persistentDataPath, "retroarch_hidden.cfg");
+#if UNITY_STANDALONE_LINUX || UNITY_EDITOR_LINUX
+        string videoDriver = "gl", inputDriver = "x", audioDriver = "pipewire", winX = "0", winY = "0";
+#elif UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+        string videoDriver = "gl", inputDriver = "sdl2", audioDriver = "wasapi", winX = "-10000", winY = "-10000";
+#else
+        string videoDriver = "gl", inputDriver = "sdl2", audioDriver = "pipewire", winX = "0", winY = "0";
+#endif
         string cfg = $@"
 video_fullscreen = ""false""
 video_windowed_fullscreen = ""false""
-video_windowed_position_x = 0
-video_windowed_position_y = 0
+video_windowed_position_x = {winX}
+video_windowed_position_y = {winY}
 video_windowed_position_width = {initialWidth}
 video_windowed_position_height = {initialHeight}
-video_driver = ""gl""
+video_driver = ""{videoDriver}""
 video_threaded = ""true""
 video_vsync = ""true""
 pause_nonactive = ""false""
 audio_enable = ""true""
-audio_driver = ""pipewire""
-input_driver = ""x""
+audio_driver = ""{audioDriver}""
+input_driver = ""{inputDriver}""
 config_save_on_exit = ""false""
 menu_driver = ""null""
 menu_show_load_content_animation = ""false""
@@ -171,11 +167,12 @@ input_player1_analog_dpad_mode = ""0""
     {
         if (string.IsNullOrWhiteSpace(corePath) || string.IsNullOrWhiteSpace(romPath))
         {
-            Debug.LogError("[RetroArchMuseum] Заполните corePath и romPath в инспекторе!");
+            Debug.LogError("[RetroArchMuseum] Заполните corePath и romPath!");
             yield break;
         }
-
         string cfgPath = WriteHiddenConfig();
+
+#if UNITY_STANDALONE_LINUX || UNITY_EDITOR_LINUX
         virtualDisplay = FindFreeDisplay();
         _currentDisplay = virtualDisplay;
 
@@ -183,95 +180,84 @@ input_player1_analog_dpad_mode = ""0""
         {
             FileName = "Xvfb",
             Arguments = $"{virtualDisplay} -screen 0 {initialWidth}x{initialHeight}x24 +extension GLX +extension RANDR +extension Composite +extension XTEST +render -nolisten tcp -ac",
-            UseShellExecute = false,
-            RedirectStandardOutput = false,
-            RedirectStandardError = false
+            UseShellExecute = false
         };
-        Debug.Log($"[RetroArchMuseum] Запуск Xvfb: {xvfbPsi.FileName} {xvfbPsi.Arguments}");
+        Debug.Log($"[RetroArchMuseum] Xvfb: {xvfbPsi.Arguments}");
         _xvfb = Process.Start(xvfbPsi);
-        if (_xvfb == null)
-        {
-            Debug.LogError("[RetroArchMuseum] Не удалось запустить Xvfb. Установите xvfb.");
-            _launched = false;
-            yield break;
-        }
+        if (_xvfb == null) { Debug.LogError("Xvfb не запустился"); _launched = false; yield break; }
 
-        // Ждём, пока дисплей реально начнёт открываться
-        float readyTimeout = 8f, readyT = 0f;
-        while (readyT < readyTimeout && _capture == null)
+        float rto = 8f, rt = 0f;
+        while (rt < rto && _x11Capture == null)
         {
-            if (_xvfb.HasExited)
-            {
-                Debug.LogError($"[RetroArchMuseum] Xvfb завершился с кодом {_xvfb.ExitCode}");
-                _launched = false;
-                yield break;
-            }
-            _capture = X11Capture.TryCreate(virtualDisplay);
-            if (_capture != null) break;
-            readyT += 0.25f;
+            if (_xvfb.HasExited) { Debug.LogError($"Xvfb exited {_xvfb.ExitCode}"); _launched = false; yield break; }
+            _x11Capture = X11Capture.TryCreate(virtualDisplay);
+            if (_x11Capture != null) break;
+            rt += 0.25f;
             yield return new WaitForSeconds(0.25f);
         }
-        if (_capture == null)
-        {
-            Debug.LogError($"[RetroArchMuseum] Дисплей {virtualDisplay} так и не стал доступен");
-            Cleanup();
-            _launched = false;
-            yield break;
-        }
-        Debug.Log($"[RetroArchMuseum] Xvfb готов: {virtualDisplay}");
+        if (_x11Capture == null) { Debug.LogError("Дисплей не открылся"); Cleanup(); _launched = false; yield break; }
 
         var psi = new ProcessStartInfo
         {
             FileName = retroarchBinary,
             Arguments = $"-L \"{corePath}\" \"{romPath}\" --config=\"{cfgPath}\"",
-            UseShellExecute = false,
-            RedirectStandardOutput = false,
-            RedirectStandardError = false
+            UseShellExecute = false
         };
         psi.Environment["DISPLAY"] = virtualDisplay;
         psi.Environment["SDL_VIDEODRIVER"] = "x11";
         psi.Environment["LIBGL_ALWAYS_SOFTWARE"] = "1";
         psi.Environment.Remove("WAYLAND_DISPLAY");
-
-        Debug.Log($"[RetroArchMuseum] Запуск RetroArch: {psi.FileName} {psi.Arguments} (DISPLAY={virtualDisplay})");
+        Debug.Log($"[RetroArchMuseum] RetroArch: {psi.Arguments} (DISPLAY={virtualDisplay})");
         _retroarch = Process.Start(psi);
-        if (_retroarch == null)
-        {
-            Debug.LogError("[RetroArchMuseum] Не удалось запустить RetroArch");
-            Cleanup();
-            _launched = false;
-            yield break;
-        }
+        if (_retroarch == null) { Debug.LogError("RetroArch не запустился"); Cleanup(); _launched = false; yield break; }
 
         float timeout = 30f, t = 0f;
         bool inited = false;
         while (t < timeout && !inited)
         {
-            if (_retroarch.HasExited)
-            {
-                Debug.LogError($"[RetroArchMuseum] RetroArch завершился с кодом {_retroarch.ExitCode}");
-                Cleanup();
-                _launched = false;
-                yield break;
-            }
-            inited = _capture.Init(_retroarch.Id, initialWidth, initialHeight);
+            if (_retroarch.HasExited) { Debug.LogError($"RetroArch exited {_retroarch.ExitCode}"); Cleanup(); _launched = false; yield break; }
+            inited = _x11Capture.Init(_retroarch.Id, initialWidth, initialHeight);
             t += 0.25f;
             yield return new WaitForSeconds(0.25f);
         }
+        if (!inited) { Debug.LogError("Окно RetroArch не найдено на " + virtualDisplay); Cleanup(); _launched = false; yield break; }
 
-        if (!inited)
-        {
-            Debug.LogError("[RetroArchMuseum] Не удалось найти X11-окно RetroArch на " + virtualDisplay);
-            Cleanup();
-            _launched = false;
-            yield break;
-        }
-
-        _w = Mathf.Max(1, _capture.Width);
-        _h = Mathf.Max(1, _capture.Height);
+        _w = Mathf.Max(1, _x11Capture.Width);
+        _h = Mathf.Max(1, _x11Capture.Height);
         CreateTextureAndBuffer(_w, _h);
         _capturing = true;
-        Debug.Log($"[RetroArchMuseum] Захват запущен: {_w}x{_h} на {virtualDisplay}");
+        Debug.Log($"[RetroArchMuseum] Захват: {_w}x{_h} на {virtualDisplay}");
+#elif UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+        var psi = new ProcessStartInfo
+        {
+            FileName = retroarchBinary,
+            Arguments = $"-L \"{corePath}\" \"{romPath}\" --config=\"{cfgPath}\"",
+            UseShellExecute = false
+        };
+        Debug.Log($"[RetroArchMuseum] RetroArch: {psi.Arguments}");
+        _retroarch = Process.Start(psi);
+        if (_retroarch == null) { Debug.LogError("RetroArch не запустился"); _launched = false; yield break; }
+
+        _winCapture = new WinCapture();
+        if (!_winCapture.IsValid) { Debug.LogError("WinCapture create failed"); Cleanup(); _launched = false; yield break; }
+
+        float timeout = 30f, t = 0f;
+        bool inited = false;
+        while (t < timeout && !inited)
+        {
+            if (_retroarch.HasExited) { Debug.LogError($"RetroArch exited {_retroarch.ExitCode}"); Cleanup(); _launched = false; yield break; }
+            inited = _winCapture.Init(_retroarch.Id, initialWidth, initialHeight);
+            t += 0.25f;
+            yield return new WaitForSeconds(0.25f);
+        }
+        if (!inited) { Debug.LogError("Окно RetroArch не найдено"); Cleanup(); _launched = false; yield break; }
+
+        _w = Mathf.Max(1, _winCapture.Width);
+        _h = Mathf.Max(1, _winCapture.Height);
+        CreateTextureAndBuffer(_w, _h);
+        _capturing = true;
+        Debug.Log($"[RetroArchMuseum] Захват: {_w}x{_h}");
+#endif
     }
 
     private void AssignExistingTexture()
@@ -286,10 +272,7 @@ input_player1_analog_dpad_mode = ""0""
     private void CreateTextureAndBuffer(int w, int h)
     {
         if (_texture != null && _texture.width == w && _texture.height == h && _bufferPtr != IntPtr.Zero)
-        {
-            AssignExistingTexture();
-            return;
-        }
+        { AssignExistingTexture(); return; }
 
         if (_texture != null) Destroy(_texture);
         if (_bufferPtr != IntPtr.Zero) Marshal.FreeHGlobal(_bufferPtr);
@@ -298,108 +281,87 @@ input_player1_analog_dpad_mode = ""0""
         _texture.filterMode = FilterMode.Bilinear;
         _texture.wrapMode = TextureWrapMode.Clamp;
         _bufferPtr = Marshal.AllocHGlobal(w * h * 4);
-
         AssignExistingTexture();
     }
 
     private void Update()
     {
-        if (!_capturing || _capture == null) return;
+        if (!_capturing) return;
 
-        int curW = _capture.Width;
-        int curH = _capture.Height;
-        if (curW > 0 && curH > 0 && (curW != _w || curH != _h))
-        {
-            _w = curW; _h = curH;
-            CreateTextureAndBuffer(_w, _h);
-        }
+#if UNITY_STANDALONE_LINUX || UNITY_EDITOR_LINUX
+        if (_x11Capture == null) return;
+        int curW = _x11Capture.Width, curH = _x11Capture.Height;
+        if (curW > 0 && curH > 0 && (curW != _w || curH != _h)) { _w = curW; _h = curH; CreateTextureAndBuffer(_w, _h); }
+        _x11Capture.Frame(_bufferPtr);
+#elif UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+        if (_winCapture == null) return;
+        int curW = _winCapture.Width, curH = _winCapture.Height;
+        if (curW > 0 && curH > 0 && (curW != _w || curH != _h)) { _w = curW; _h = curH; CreateTextureAndBuffer(_w, _h); }
+        _winCapture.Frame(_bufferPtr);
+#endif
 
-        _capture.Frame(_bufferPtr);
         _texture.LoadRawTextureData(_bufferPtr, _w * _h * 4);
         _texture.Apply(false);
 
-        for (int i = 0; i < Bindings.Length; i++)
+        for (int i = 0; i < Keys.Length; i++)
         {
-            var b = Bindings[i];
-            if (Input.GetKeyDown(b.Key))
-            {
-                _capture.SendKeysym(b.Keysym, 1);
-                if (logInput) Debug.Log($"[Input] down {b.Key} -> {b.Keysym}");
-            }
-            if (Input.GetKeyUp(b.Key))
-            {
-                _capture.SendKeysym(b.Keysym, 0);
-                if (logInput) Debug.Log($"[Input] up {b.Key} -> {b.Keysym}");
-            }
+            if (Input.GetKeyDown(Keys[i])) SendKey(i, true);
+            if (Input.GetKeyUp(Keys[i])) SendKey(i, false);
         }
     }
 
-    private void OnDestroy()
+#if UNITY_STANDALONE_LINUX || UNITY_EDITOR_LINUX
+    private void SendKey(int i, bool down)
     {
-        Cleanup();
-        ReleaseResources();
+        _x11Capture?.SendKeysym(Keysyms[i], down ? 1 : 0);
+        if (logInput) Debug.Log($"[Input] {Keys[i]} -> {Keysyms[i]} {(down ? "down" : "up")}");
     }
+#elif UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+    private void SendKey(int i, bool down)
+    {
+        _winCapture?.SendVk(Vks[i], down ? 1 : 0);
+        if (logInput) Debug.Log($"[Input] {Keys[i]} -> VK 0x{Vks[i]:X} {(down ? "down" : "up")}");
+    }
+#else
+    private void SendKey(int i, bool down) { }
+#endif
 
-    private void OnApplicationQuit()
-    {
-        Cleanup();
-        ReleaseResources();
-    }
+    private void OnDestroy() { Cleanup(); ReleaseResources(); }
+    private void OnApplicationQuit() { Cleanup(); ReleaseResources(); }
 
     private void ReleaseResources()
     {
-        if (_texture != null)
-        {
-            Destroy(_texture);
-            _texture = null;
-        }
-        if (_bufferPtr != IntPtr.Zero)
-        {
-            Marshal.FreeHGlobal(_bufferPtr);
-            _bufferPtr = IntPtr.Zero;
-        }
+        if (_texture != null) { Destroy(_texture); _texture = null; }
+        if (_bufferPtr != IntPtr.Zero) { Marshal.FreeHGlobal(_bufferPtr); _bufferPtr = IntPtr.Zero; }
     }
 
     private void Cleanup()
     {
         _capturing = false;
 
-        if (_capture != null)
-        {
-            try { _capture.Dispose(); } catch { }
-            _capture = null;
-        }
+#if UNITY_STANDALONE_LINUX || UNITY_EDITOR_LINUX
+        if (_x11Capture != null) { try { _x11Capture.Dispose(); } catch { } _x11Capture = null; }
+#endif
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+        if (_winCapture != null) { try { _winCapture.Dispose(); } catch { } _winCapture = null; }
+#endif
 
         if (_retroarch != null)
         {
-            try
-            {
-                if (!_retroarch.HasExited)
-                {
-                    _retroarch.Kill();
-                    _retroarch.WaitForExit(1500);
-                }
-            }
-            catch { }
+            try { if (!_retroarch.HasExited) { _retroarch.Kill(); _retroarch.WaitForExit(1500); } } catch { }
             _retroarch = null;
         }
 
+#if UNITY_STANDALONE_LINUX || UNITY_EDITOR_LINUX
         if (_xvfb != null)
         {
-            try
-            {
-                if (!_xvfb.HasExited)
-                {
-                    _xvfb.Kill();
-                    _xvfb.WaitForExit(1500);
-                }
-                if (_xvfb.HasExited)
-                    DeleteDisplayFiles(_currentDisplay);
-            }
-            catch { }
+            try {
+                if (!_xvfb.HasExited) { _xvfb.Kill(); _xvfb.WaitForExit(1500); }
+                if (_xvfb.HasExited) DeleteDisplayFiles(_currentDisplay);
+            } catch { }
             _xvfb = null;
         }
-
         _currentDisplay = null;
+#endif
     }
 }
