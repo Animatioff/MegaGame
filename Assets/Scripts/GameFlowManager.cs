@@ -32,6 +32,10 @@ public class GameFlowManager : MonoBehaviour
     public GameObject settingsPanel;
     public GameObject consoleHudPanel;
 
+    [Header("Подсказка взаимодействия")]
+    public GameObject interactPromptPanel;
+    public TMP_Text interactPromptText;
+
     [Header("UI консоли")]
     public TMP_Text consoleTitleText;
     public TMP_Text consoleDescriptionText;
@@ -54,6 +58,8 @@ public class GameFlowManager : MonoBehaviour
 
     private const string MusicVolumeKey = "RetroGames_MusicVolume";
 
+    public bool CanInteractWithConsoles => !isTransitioning && currentState == GameState.Gameplay;
+
     void Start()
     {
         float savedVolume = PlayerPrefs.GetFloat(MusicVolumeKey, 0.7f);
@@ -64,6 +70,7 @@ public class GameFlowManager : MonoBehaviour
             musicVolumeSlider.onValueChanged.AddListener(SetMusicVolume);
         }
 
+        SetInteractPrompt(false);
         SetPanels(mainMenu: true, pause: false, settings: false, consoleHud: false);
         SetCursorLocked(false);
         SetPlayerControl(false);
@@ -101,6 +108,19 @@ public class GameFlowManager : MonoBehaviour
         }
     }
 
+    public void SetInteractPrompt(bool visible, string message = "")
+    {
+        if (interactPromptPanel != null)
+        {
+            interactPromptPanel.SetActive(visible);
+        }
+
+        if (visible && interactPromptText != null && !string.IsNullOrEmpty(message))
+        {
+            interactPromptText.text = message;
+        }
+    }
+
     public void OnStartGameClicked()
     {
         if (isTransitioning) return;
@@ -112,6 +132,7 @@ public class GameFlowManager : MonoBehaviour
     public void OpenSettings()
     {
         stateBeforeSettings = currentState;
+        SetInteractPrompt(false);
         if (settingsPanel != null) settingsPanel.SetActive(true);
         if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
         if (pauseMenuPanel != null) pauseMenuPanel.SetActive(false);
@@ -147,6 +168,7 @@ public class GameFlowManager : MonoBehaviour
     public void EnterConsole(ConsoleStation station)
     {
         if (isTransitioning || station == null) return;
+        SetInteractPrompt(false);
         if (transitionRoutine != null) StopCoroutine(transitionRoutine);
         transitionRoutine = StartCoroutine(TransitionToConsole(station));
     }
@@ -154,6 +176,7 @@ public class GameFlowManager : MonoBehaviour
     private void OpenPauseMenu()
     {
         currentState = GameState.PauseMenu;
+        SetInteractPrompt(false);
         SetPlayerControl(false);
         SetCursorLocked(false);
         SetPanels(false, true, false, false);
@@ -223,6 +246,7 @@ public class GameFlowManager : MonoBehaviour
     private IEnumerator TransitionToGameplay()
     {
         isTransitioning = true;
+        SetInteractPrompt(false);
         yield return Fade(1f);
 
         activeConsole = null;
@@ -248,6 +272,7 @@ public class GameFlowManager : MonoBehaviour
     private IEnumerator TransitionToConsole(ConsoleStation station)
     {
         isTransitioning = true;
+        SetInteractPrompt(false);
         SetPlayerControl(false);
         SetCursorLocked(false);
 
