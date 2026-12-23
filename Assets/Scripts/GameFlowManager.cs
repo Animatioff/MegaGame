@@ -6,6 +6,7 @@ using TMPro;
 public class GameFlowManager : MonoBehaviour
 {
     private enum GameState { MainMenu, Gameplay, PauseMenu, ConsoleView }
+    private enum MusicTrack { None, Menu, Gameplay }
 
     [System.Serializable]
     public struct ShowcaseCameraPoint
@@ -45,14 +46,19 @@ public class GameFlowManager : MonoBehaviour
     public float holdEscToExitSeconds = 3f;
 
     [Header("Аудио и настройки")]
-    public AudioSource musicSource;
+    public AudioSource menuMusicSource;
+    public AudioSource gameplayMusicSource;
     public Slider musicVolumeSlider;
+    public float musicCrossfadeDuration = 0.6f;
 
     private GameState currentState = GameState.MainMenu;
     private GameState stateBeforeSettings = GameState.MainMenu;
+    private MusicTrack activeMusicTrack = MusicTrack.None;
     private ConsoleStation activeConsole;
     private Coroutine showcaseRoutine;
     private Coroutine transitionRoutine;
+    private Coroutine musicRoutine;
+    private float masterMusicVolume = 0.7f;
     private float escHoldTimer = 0f;
     private bool isTransitioning = false;
 
@@ -62,11 +68,13 @@ public class GameFlowManager : MonoBehaviour
 
     void Start()
     {
-        float savedVolume = PlayerPrefs.GetFloat(MusicVolumeKey, 0.7f);
-        if (musicSource != null) musicSource.volume = savedVolume;
+        masterMusicVolume = PlayerPrefs.GetFloat(MusicVolumeKey, 0.7f);
+        ApplyMusicVolumeImmediate(masterMusicVolume);
+
         if (musicVolumeSlider != null)
         {
-            musicVolumeSlider.value = savedVolume;
+            musicVolumeSlider.SetValueWithoutNotify(masterMusicVolume);
+            musicVolumeSlider.onValueChanged.RemoveAllListeners();
             musicVolumeSlider.onValueChanged.AddListener(SetMusicVolume);
         }
 
@@ -76,6 +84,7 @@ public class GameFlowManager : MonoBehaviour
         SetPlayerControl(false);
 
         currentState = GameState.MainMenu;
+        SwitchMusicForState(currentState, instant: true);
         showcaseRoutine = StartCoroutine(ShowcaseLoop());
     }
 
@@ -154,6 +163,7 @@ public class GameFlowManager : MonoBehaviour
     {
         if (isTransitioning) return;
         currentState = GameState.Gameplay;
+        SwitchMusicForState(currentState);
         SetPanels(false, false, false, false);
         SetCursorLocked(true);
         SetPlayerControl(true);
@@ -161,8 +171,13 @@ public class GameFlowManager : MonoBehaviour
 
     public void SetMusicVolume(float value)
     {
-        if (musicSource != null) musicSource.volume = value;
-        PlayerPrefs.SetFloat(MusicVolumeKey, value);
+        masterMusicVolume = Mathf.Clamp01(value);
+        PlayerPrefs.SetFloat(MusicVolumeKey, masterMusicVolume);
+
+        if (musicRoutine == null)
+        {
+            ApplyMusicVolumeImmediate(masterMusicVolume);
+        }
     }
 
     public void EnterConsole(ConsoleStation station)
@@ -176,10 +191,102 @@ public class GameFlowManager : MonoBehaviour
     private void OpenPauseMenu()
     {
         currentState = GameState.PauseMenu;
+        SwitchMusicForState(currentState);
         SetInteractPrompt(false);
         SetPlayerControl(false);
         SetCursorLocked(false);
         SetPanels(false, true, false, false);
+    }
+
+    private void SwitchMusicForState(GameState state, bool instant = false)
+    {
+        MusicTrack targetTrack = state == GameState.MainMenu
+            ? MusicTrack.Menu
+            : MusicTrack.Gameplay;
+
+        if (targetTrack == activeMusicTrack && !instant)
+            return;
+
+        activeMusicTrack = targetTrack;
+
+        AudioSource targetSource = targetTrack == MusicTrack.Menu ? menuMusicSource : gameplayMusicSource;
+        AudioSource otherSource = targetTrack == MusicTrack.Menu ? gameplayMusicSource : menuMusicSource;
+
+        if (targetSource == otherSource)
+            otherSource = null;
+
+        if (musicRoutine != null)
+        {
+            StopCoroutine(musicRoutine);
+            musicRoutine = null;
+        }
+
+        if (instant || musicCrossfadeDuration <= 0.01f)
+        {
+            StopSource(otherSource);
+            PlaySource(targetSource, masterMusicVolume);
+        }
+        else
+        {
+            musicRoutine = StartCoroutine(CrossfadeMusic(targetSource, otherSource));
+        }
+    }
+
+    private void StopSource(AudioSource source)
+    {
+        if (source == null) return;
+        source.volume = 0f;
+        if (source.isPlaying) source.Stop();
+    }
+
+    private void PlaySource(AudioSource source, float volume)
+    {
+        if (source == null) return;
+        source.volume = volume;
+        if (!source.isPlaying) source.Play();
+    }
+
+    private IEnumerator CrossfadeMusic(AudioSource targetSource, AudioSource otherSource)
+    {
+        if (targetSource != null && !targetSource.isPlaying)
+        {
+            targetSource.volume = 0f;
+            targetSource.Play();
+        }
+
+        float startOtherVol = otherSource != null ? otherSource.volume : 0f;
+        float startTargetVol = targetSource != null ? targetSource.volume : 0f;
+        float elapsed = 0f;
+
+        while (elapsed < musicCrossfadeDuration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / musicCrossfadeDuration);
+
+            if (otherSource != null)
+                otherSource.volume = Mathf.Lerp(startOtherVol, 0f, t);
+
+            if (targetSource != null)
+                targetSource.volume = Mathf.Lerp(startTargetVol, masterMusicVolume, t);
+
+            yield return null;
+        }
+
+        StopSource(otherSource);
+
+        if (targetSource != null)
+            targetSource.volume = masterMusicVolume;
+
+        musicRoutine = null;
+    }
+
+    private void ApplyMusicVolumeImmediate(float volume)
+    {
+        if (menuMusicSource != null)
+            menuMusicSource.volume = activeMusicTrack == MusicTrack.Menu ? volume : 0f;
+
+        if (gameplayMusicSource != null)
+            gameplayMusicSource.volume = activeMusicTrack == MusicTrack.Gameplay ? volume : 0f;
     }
 
     private void HandleConsoleExitHold()
@@ -262,6 +369,7 @@ public class GameFlowManager : MonoBehaviour
         if (mouseLook != null) mouseLook.SyncRotationFromCurrent();
 
         currentState = GameState.Gameplay;
+        SwitchMusicForState(currentState);
         SetPlayerControl(true);
         SetCursorLocked(true);
 
@@ -299,6 +407,7 @@ public class GameFlowManager : MonoBehaviour
         }
 
         currentState = GameState.ConsoleView;
+        SwitchMusicForState(currentState);
         SetPanels(false, false, false, true);
 
         yield return Fade(0f);
