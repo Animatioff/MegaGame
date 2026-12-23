@@ -356,6 +356,9 @@ public class GameFlowManager : MonoBehaviour
         SetInteractPrompt(false);
         yield return Fade(1f);
 
+        if(activeConsole != null)
+          activeConsole.renderGameobject.SetActive(false);
+
         activeConsole = null;
         SetPanels(false, false, false, false);
 
@@ -390,6 +393,8 @@ public class GameFlowManager : MonoBehaviour
         if (consoleTitleText != null) consoleTitleText.text = $"{station.consoleTitle} — {station.gameTitle}";
         if (consoleDescriptionText != null) consoleDescriptionText.text = station.description;
         if (consoleFactsText != null) consoleFactsText.text = station.facts;
+
+        activeConsole.renderGameobject.SetActive(true);
 
         escHoldTimer = 0f;
         UpdateExitHoldUI(0f, false);

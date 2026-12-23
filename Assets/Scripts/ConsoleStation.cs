@@ -18,4 +18,5 @@ public class ConsoleStation : MonoBehaviour
 
     [Header("Экран монитора (задел под эмулятор)")]
     public Renderer screenRenderer;
+    public GameObject renderGameobject;
 }
