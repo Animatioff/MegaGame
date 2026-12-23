@@ -8085,7 +8085,7 @@ MonoBehaviour:
   station: {fileID: 1715682425}
   flowManager: {fileID: 2082422363}
   player: {fileID: 1139517878}
-  interactDistance: 3
+  interactDistance: 4
   promptFormat: "\u041D\u0430\u0436\u043C\u0438\u0442\u0435 E, \u0447\u0442\u043E\u0431\u044B
     \u0437\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u044C {0}"
 --- !u!1 &1731770892
@@ -8420,7 +8420,7 @@ MonoBehaviour:
   station: {fileID: 1750322971}
   flowManager: {fileID: 2082422363}
   player: {fileID: 1139517878}
-  interactDistance: 3
+  interactDistance: 4
   promptFormat: "\u041D\u0430\u0436\u043C\u0438\u0442\u0435 E, \u0447\u0442\u043E\u0431\u044B
     \u0437\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u044C {0}"
 --- !u!1 &1762131633
@@ -10297,7 +10297,7 @@ MonoBehaviour:
   station: {fileID: 2013811517}
   flowManager: {fileID: 2082422363}
   player: {fileID: 1139517878}
-  interactDistance: 3
+  interactDistance: 4
   promptFormat: "\u041D\u0430\u0436\u043C\u0438\u0442\u0435 E, \u0447\u0442\u043E\u0431\u044B
     \u0437\u0430\u043F\u0443\u0441\u0442\u0438\u0442\u044C {0}"
 --- !u!1 &2014523385
