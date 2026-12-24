@@ -4,7 +4,7 @@ using UnityEngine.Video;
 [RequireComponent(typeof(VideoPlayer))]
 public class ConsoleStation : MonoBehaviour
 {
-    [Header("Идентификация")]
+    [Header("РРЅС„РѕСЂРјР°С†РёСЏ Рѕ РєРѕРЅСЃРѕР»Рё")]
     public string consoleTitle;
     public string gameTitle;
 
@@ -14,15 +14,15 @@ public class ConsoleStation : MonoBehaviour
     [TextArea(5, 10)]
     public string facts;
 
-    [Header("Камера при посадке")]
+    [Header("РљР°РјРµСЂР° РїСЂРё РїРѕСЃР°РґРєРµ")]
     public Transform seatCameraTarget;
     public Transform cameraLookTarget;
 
-    [Header("Экран монитора (задел под эмулятор)")]
+    [Header("Р­РєСЂР°РЅ СЌРјСѓР»СЏС‚РѕСЂР°")]
     public Renderer screenRenderer;
     public GameObject renderGameobject;
 
-    [Header("Видео геймплея (attract mode)")]
+    [Header("Р’РёРґРµРѕ РІ РјРµРЅСЋ (attract mode)")]
     public VideoPlayer videoPlayer;
     public VideoClip gameplayVideo;
     public RenderTexture videoRenderTexture;
@@ -32,6 +32,7 @@ public class ConsoleStation : MonoBehaviour
     public bool muteVideo = true;
 
     private bool isOccupied;
+    private RetroArchMuseumController retroArchController;
 
     private void Reset()
     {
@@ -43,12 +44,36 @@ public class ConsoleStation : MonoBehaviour
         if (videoPlayer == null)
             videoPlayer = GetComponent<VideoPlayer>();
 
+        retroArchController = FindRetroArchController();
         ConfigureVideoPlayer();
         SetOccupied(false);
     }
 
+    private RetroArchMuseumController FindRetroArchController()
+    {
+        if (renderGameobject != null)
+        {
+            var controller = renderGameobject.GetComponent<RetroArchMuseumController>();
+            if (controller != null) return controller;
+
+            controller = renderGameobject.GetComponentInChildren<RetroArchMuseumController>(true);
+            if (controller != null) return controller;
+        }
+
+        if (screenRenderer != null)
+        {
+            var controller = screenRenderer.GetComponent<RetroArchMuseumController>();
+            if (controller != null) return controller;
+        }
+
+        return GetComponent<RetroArchMuseumController>();
+    }
+
     private void ConfigureVideoPlayer()
     {
+        if (videoPlayer == null) return;
+
+        videoPlayer.enabled = true;
         videoPlayer.playOnAwake = false;
         videoPlayer.isLooping = loopVideo;
         videoPlayer.renderMode = VideoRenderMode.RenderTexture;
@@ -70,6 +95,45 @@ public class ConsoleStation : MonoBehaviour
     public void SetOccupied(bool occupied)
     {
         isOccupied = occupied;
+        if (retroArchController == null)
+            retroArchController = FindRetroArchController();
+
+        if (retroArchController != null)
+        {
+            if (isOccupied)
+            {
+                if (videoPlayer != null)
+                {
+                    videoPlayer.Stop();
+                    videoPlayer.enabled = false;
+                }
+
+                if (screenRenderer != null && idleScreenMaterial != null)
+                    screenRenderer.sharedMaterial = idleScreenMaterial;
+
+                retroArchController.StartRendering();
+            }
+            else
+            {
+                retroArchController.StopRendering();
+
+                if (screenRenderer != null && videoScreenMaterial != null)
+                    screenRenderer.sharedMaterial = videoScreenMaterial;
+
+                if (videoPlayer != null)
+                {
+                    videoPlayer.enabled = true;
+                    if (gameplayVideo != null && videoPlayer.clip != gameplayVideo)
+                        videoPlayer.clip = gameplayVideo;
+                    if (videoRenderTexture != null && videoPlayer.targetTexture != videoRenderTexture)
+                        videoPlayer.targetTexture = videoRenderTexture;
+                    if (gameplayVideo != null && !videoPlayer.isPlaying)
+                        videoPlayer.Play();
+                }
+            }
+
+            return;
+        }
 
         if (isOccupied)
         {

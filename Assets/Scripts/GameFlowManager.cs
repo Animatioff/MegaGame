@@ -359,9 +359,6 @@ public class GameFlowManager : MonoBehaviour
         if (activeConsole != null)
         {
             activeConsole.SetOccupied(false);
-
-            if (activeConsole.renderGameobject != null)
-                activeConsole.renderGameobject.SetActive(false);
         }
 
         activeConsole = null;
@@ -395,14 +392,15 @@ public class GameFlowManager : MonoBehaviour
         yield return Fade(1f);
 
         activeConsole = station;
+
+        if (activeConsole.renderGameobject != null)
+            activeConsole.renderGameobject.SetActive(true);
+
         activeConsole.SetOccupied(true);
 
         if (consoleTitleText != null) consoleTitleText.text = $"{station.consoleTitle} — {station.gameTitle}";
         if (consoleDescriptionText != null) consoleDescriptionText.text = station.description;
         if (consoleFactsText != null) consoleFactsText.text = station.facts;
-
-        if (activeConsole.renderGameobject != null)
-            activeConsole.renderGameobject.SetActive(true);
 
         escHoldTimer = 0f;
         UpdateExitHoldUI(0f, false);

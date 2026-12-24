@@ -1891,9 +1891,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 280149b44e929e16b81e519dff1c2992, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp-firstpass::RetroArchMuseumController
-  retroarchBinary: retroarch
-  corePath: 
-  romPath: 
+  retroarchBinary: Assets/StreamingAssets/RetroArchWindows/retroarch.exe
+  corePath: Assets/Retroarch/cores/nestopia_libretro.dll
+  romPath: Assets/Retroarch/roms/Super Mario Bros. (World).zip
+  windowsCorePath:
+  launchOnEnable: 0
   screenRenderer: {fileID: 326097200}
   initialWidth: 640
   initialHeight: 480
@@ -2446,8 +2448,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp-firstpass::RetroArchMuseumController
   retroarchBinary: retroarch
-  corePath: 
-  romPath: 
+  corePath: Assets/Retroarch/cores/mupen64plus_next_libretro.so
+  romPath: Assets/Retroarch/roms/Legend of Zelda, The - Ocarina of Time (Europe) (En,Fr,De).zip
+  windowsCorePath:
+  launchOnEnable: 0
   screenRenderer: {fileID: 408556187}
   initialWidth: 640
   initialHeight: 480
@@ -4099,8 +4103,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp-firstpass::RetroArchMuseumController
   retroarchBinary: retroarch
-  corePath: Assets/Retroarch/cores/nestopia_libretro.so
-  romPath: Assets/Retroarch/roms/Super Mario Bros. (World).zip
+  corePath: Assets/Retroarch/cores/stella_libretro.dll
+  romPath: Assets/Retroarch/roms/Pac-Man_One_Level.a26
+  windowsCorePath: Assets/StreamingAssets/RetroArchWindows/cores/stella_libretro.dll
+  launchOnEnable: 0
   screenRenderer: {fileID: 794705386}
   initialWidth: 640
   initialHeight: 480
