@@ -443,7 +443,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &92621078
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1643,7 +1643,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &311067135
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1893,8 +1893,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp-firstpass::RetroArchMuseumController
   retroarchBinary: Assets/StreamingAssets/RetroArchWindows/retroarch.exe
   corePath: Assets/Retroarch/cores/nestopia_libretro.dll
-  romPath: Assets/Retroarch/roms/Super Mario Bros. (World).zip
-  windowsCorePath:
+  romPath: Assets/Retroarch/roms/Super Mario Bros. (World).nes
+  windowsCorePath: 
   launchOnEnable: 0
   screenRenderer: {fileID: 326097200}
   initialWidth: 640
@@ -2449,8 +2449,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp-firstpass::RetroArchMuseumController
   retroarchBinary: retroarch
   corePath: Assets/Retroarch/cores/mupen64plus_next_libretro.so
-  romPath: Assets/Retroarch/roms/Legend of Zelda, The - Ocarina of Time (Europe) (En,Fr,De).zip
-  windowsCorePath:
+  romPath: Assets/Retroarch/roms/Zelda_OoT_One_Slot.z64
+  windowsCorePath: 
   launchOnEnable: 0
   screenRenderer: {fileID: 408556187}
   initialWidth: 640
@@ -7845,7 +7845,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1604631933
 RectTransform:
   m_ObjectHideFlags: 0

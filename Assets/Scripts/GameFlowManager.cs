@@ -200,6 +200,9 @@ public class GameFlowManager : MonoBehaviour
 
     private void SwitchMusicForState(GameState state, bool instant = false)
     {
+        // Console mode: silence the whole game world. RetroArch is a separate process, so its sound is not affected.
+        AudioListener.pause = state == GameState.ConsoleView;
+
         MusicTrack targetTrack = state == GameState.MainMenu
             ? MusicTrack.Menu
             : MusicTrack.Gameplay;

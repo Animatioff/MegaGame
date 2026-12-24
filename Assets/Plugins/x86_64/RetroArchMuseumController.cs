@@ -260,6 +260,8 @@ input_player1_l_x_minus = ""a""
 input_player1_l_y_plus = ""w""
 input_player1_l_y_minus = ""s""
 input_player1_analog_dpad_mode = ""0""
+savefile_directory = "E:\Git\MegaGame\Assets\Retroarch\saves"
+savefile_directory = "Assets\Retroarch\saves"
 ";
         File.WriteAllText(cfgPath, cfg);
         return cfgPath;
@@ -277,8 +279,18 @@ input_player1_analog_dpad_mode = ""0""
         }
 #endif
         if (Path.IsPathRooted(path)) return Path.GetFullPath(path);
+        // В билде папки Assets/StreamingAssets нет: её содержимое лежит в <Игра>_Data/StreamingAssets.
+        const string streamingPrefix = "Assets/StreamingAssets/";
+        if (path.Replace('\\', '/').StartsWith(streamingPrefix, StringComparison.OrdinalIgnoreCase))
+            return Path.GetFullPath(Path.Combine(Application.streamingAssetsPath, path.Substring(streamingPrefix.Length)));
+
         string projectPath = Path.GetFullPath(Path.Combine(Application.dataPath, "..", path));
         if (File.Exists(projectPath)) return projectPath;
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+        // Ядра из Assets/Retroarch/cores в билд по этому пути не попадают, но есть рядом с RetroArch.
+        string bundledCore = Path.Combine(Application.streamingAssetsPath, "RetroArchWindows", "cores", Path.GetFileName(path));
+        if (File.Exists(bundledCore)) return Path.GetFullPath(bundledCore);
+#endif
         return Path.GetFullPath(Path.Combine(Application.streamingAssetsPath, path));
     }
 
