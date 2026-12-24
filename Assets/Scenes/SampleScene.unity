@@ -192,12 +192,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0cd44c1031e13a943bb63640046fad76, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.CanvasScaler
-  m_UiScaleMode: 0
+  m_UiScaleMode: 1
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
-  m_ReferenceResolution: {x: 800, y: 600}
+  m_ReferenceResolution: {x: 1920, y: 1080}
   m_ScreenMatchMode: 0
-  m_MatchWidthOrHeight: 0
+  m_MatchWidthOrHeight: 1
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
@@ -462,9 +462,9 @@ RectTransform:
   - {fileID: 1814133517}
   m_Father: {fileID: 2779710}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0.5}
-  m_AnchorMax: {x: 0, y: 0.5}
-  m_AnchoredPosition: {x: 500, y: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -621, y: 0}
   m_SizeDelta: {x: 1024, y: 1080}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &92621079
@@ -2547,7 +2547,7 @@ MonoBehaviour:
   facts: 
   seatCameraTarget: {fileID: 0}
   cameraLookTarget: {fileID: 0}
-  screenRenderer: {fileID: 0}
+  screenRenderer: {fileID: 399196467}
   renderGameobject: {fileID: 399196462}
   videoPlayer: {fileID: 399196465}
   gameplayVideo: {fileID: 32900000, guid: de351131d0c19babc8af83e61caf43eb, type: 3}
@@ -3102,10 +3102,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1604631933}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 482.96, y: -73.999985}
-  m_SizeDelta: {x: -1143.2, y: -696.5134}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 582.18, y: -174}
+  m_SizeDelta: {x: 1000, y: 383.48657}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &489768136
 CanvasRenderer:
@@ -4466,7 +4466,7 @@ Transform:
   m_GameObject: {fileID: 794705382}
   serializedVersion: 2
   m_LocalRotation: {x: 0.18093184, y: 0.6835668, z: 0.6835669, w: 0.18093184}
-  m_LocalPosition: {x: 0.015285987, y: -0.005698338, z: 0.032656}
+  m_LocalPosition: {x: 0.0154, y: -0.0056, z: 0.0327}
   m_LocalScale: {x: 0.022674745, y: 0.024825687, z: 0.016773883}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -6144,7 +6144,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!4 &1113672148
 Transform:
   m_ObjectHideFlags: 0
@@ -6153,13 +6153,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1113672147}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.69718736, y: -0.118024744, z: -0.118024744, w: 0.69718736}
-  m_LocalPosition: {x: -0.0172, y: 0.0102, z: 0.032759}
+  m_LocalRotation: {x: 0.6962353, y: -0.12351695, z: -0.12351695, w: 0.6962353}
+  m_LocalPosition: {x: -0.01764, y: 0.00915, z: 0.032759}
   m_LocalScale: {x: 0.023697414, y: 0.024109859, z: 0.017162176}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 668515390}
-  m_LocalEulerAnglesHint: {x: 109.21701, y: 90, z: 90}
+  m_LocalEulerAnglesHint: {x: 110.12, y: 90, z: 90}
 --- !u!64 &1113672149
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -6195,8 +6195,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp-firstpass::RetroArchMuseumController
   retroarchBinary: retroarch
-  corePath: 
-  romPath: 
+  corePath: /home/meras/git/MegaGame/Assets/Retroarch/cores/nestopia_libretro.so
+  romPath: /home/meras/git/MegaGame/Assets/Retroarch/roms/Super Mario Bros. (World).zip
   screenRenderer: {fileID: 1113672151}
   initialWidth: 640
   initialHeight: 480
@@ -7935,10 +7935,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1604631933}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 475.1045, y: 299}
-  m_SizeDelta: {x: -1127.4889, y: -802.634}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 580.72, y: 333}
+  m_SizeDelta: {x: 997.08, y: 277.366}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1556982670
 CanvasRenderer:
@@ -8366,7 +8366,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1604631933
 RectTransform:
   m_ObjectHideFlags: 0
@@ -11468,7 +11468,7 @@ MonoBehaviour:
   seatCameraTarget: {fileID: 248256381}
   cameraLookTarget: {fileID: 0}
   screenRenderer: {fileID: 408556187}
-  renderGameobject: {fileID: 408556183}
+  renderGameobject: {fileID: 338794581}
   videoPlayer: {fileID: 0}
   gameplayVideo: {fileID: 32900000, guid: 0e102f09330f655cebc38d3c1367af96, type: 3}
   videoRenderTexture: {fileID: 8400000, guid: 2f2e75920d7097f4795c3e69ee5f73a9, type: 2}
@@ -11702,10 +11702,10 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1604631933}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 482.96564, y: 104.11481}
-  m_SizeDelta: {x: -1143.2113, y: -808.2296}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 582.18005, y: 133}
+  m_SizeDelta: {x: 1000, y: 203.7993}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2058335609
 CanvasRenderer:
@@ -12079,8 +12079,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 180}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 450, y: 0}
-  m_SizeDelta: {x: 1024, y: 1080}
+  m_AnchoredPosition: {x: 558.09894, y: 0}
+  m_SizeDelta: {x: 1119.8022, y: 1080}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2114421445
 MonoBehaviour:
