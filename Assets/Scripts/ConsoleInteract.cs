@@ -3,14 +3,14 @@ using UnityEngine;
 
 public class ConsoleInteract : MonoBehaviour
 {
-    [Header("Ссылки")]
+    [Header("РЎСЃС‹Р»РєРё")]
     public ConsoleStation station;
     public GameFlowManager flowManager;
     public Transform player;
 
-    [Header("Настройки взаимодействия")]
+    [Header("РќР°СЃС‚СЂРѕР№РєРё РІР·Р°РёРјРѕРґРµР№СЃС‚РІРёСЏ")]
     public float interactDistance = 3f;
-    public string promptFormat = "Нажмите E, чтобы запустить {0}";
+    public string promptFormat = "РќР°Р¶РјРёС‚Рµ E, С‡С‚РѕР±С‹ Р·Р°РїСѓСЃС‚РёС‚СЊ {0}";
 
     private static readonly List<ConsoleInteract> allStations = new List<ConsoleInteract>();
     private bool isShowingOwnPrompt = false;

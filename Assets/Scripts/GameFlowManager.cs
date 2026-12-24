@@ -15,29 +15,29 @@ public class GameFlowManager : MonoBehaviour
         public Transform lookAtTarget;
     }
 
-    [Header("Игрок и камера")]
+    [Header("РРіСЂРѕРє Рё РєР°РјРµСЂР°")]
     public Transform mainCamera;
     public Transform playerCameraAnchor;
     public PlayerController playerController;
     public MouseLook mouseLook;
 
-    [Header("Шоурум консолей")]
+    [Header("РЁРѕСѓСЂСѓРј РєРѕРЅСЃРѕР»РµР№")]
     public ShowcaseCameraPoint[] showcasePoints;
     public float viewDuration = 5f;
     public float fadeDuration = 0.7f;
 
-    [Header("UI панели")]
+    [Header("UI РїР°РЅРµР»Рё")]
     public CanvasGroup fadeOverlay;
     public GameObject mainMenuPanel;
     public GameObject pauseMenuPanel;
     public GameObject settingsPanel;
     public GameObject consoleHudPanel;
 
-    [Header("Подсказка взаимодействия")]
+    [Header("РџРѕРґСЃРєР°Р·РєР° РІР·Р°РёРјРѕРґРµР№СЃС‚РІРёСЏ")]
     public GameObject interactPromptPanel;
     public TMP_Text interactPromptText;
 
-    [Header("UI консоли")]
+    [Header("UI РєРѕРЅСЃРѕР»Рё")]
     public TMP_Text consoleTitleText;
     public TMP_Text consoleDescriptionText;
     public TMP_Text consoleFactsText;
@@ -45,7 +45,7 @@ public class GameFlowManager : MonoBehaviour
     public TMP_Text exitHoldLabel;
     public float holdEscToExitSeconds = 3f;
 
-    [Header("Аудио и настройки")]
+    [Header("РђСѓРґРёРѕ Рё РЅР°СЃС‚СЂРѕР№РєРё")]
     public AudioSource menuMusicSource;
     public AudioSource gameplayMusicSource;
     public Slider musicVolumeSlider;
@@ -320,8 +320,8 @@ public class GameFlowManager : MonoBehaviour
             float left = Mathf.Max(0f, holdEscToExitSeconds * (1f - progress));
             int secondsLeft = Mathf.CeilToInt(left);
             exitHoldLabel.text = isHolding
-                ? $"Удерживайте Esc... {secondsLeft} с"
-                : "Удерживайте Esc (3 с) для выхода";
+                ? $"РЈРґРµСЂР¶РёРІР°Р№С‚Рµ Esc... {secondsLeft} СЃ"
+                : "РЈРґРµСЂР¶РёРІР°Р№С‚Рµ Esc (3 СЃ) РґР»СЏ РІС‹С…РѕРґР°";
         }
     }
 
@@ -397,7 +397,7 @@ public class GameFlowManager : MonoBehaviour
         activeConsole = station;
         activeConsole.SetOccupied(true);
 
-        if (consoleTitleText != null) consoleTitleText.text = $"{station.consoleTitle} — {station.gameTitle}";
+        if (consoleTitleText != null) consoleTitleText.text = $"{station.consoleTitle} вЂ” {station.gameTitle}";
         if (consoleDescriptionText != null) consoleDescriptionText.text = station.description;
         if (consoleFactsText != null) consoleFactsText.text = station.facts;
 

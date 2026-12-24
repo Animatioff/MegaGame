@@ -4,7 +4,7 @@ using UnityEngine.Video;
 [RequireComponent(typeof(VideoPlayer))]
 public class ConsoleStation : MonoBehaviour
 {
-    [Header("Идентификация")]
+    [Header("РРґРµРЅС‚РёС„РёРєР°С†РёСЏ")]
     public string consoleTitle;
     public string gameTitle;
 
@@ -14,15 +14,15 @@ public class ConsoleStation : MonoBehaviour
     [TextArea(5, 10)]
     public string facts;
 
-    [Header("Камера при посадке")]
+    [Header("РљР°РјРµСЂР° РїСЂРё РїРѕСЃР°РґРєРµ")]
     public Transform seatCameraTarget;
     public Transform cameraLookTarget;
 
-    [Header("Экран монитора (задел под эмулятор)")]
+    [Header("Р­РєСЂР°РЅ РјРѕРЅРёС‚РѕСЂР° (Р·Р°РґРµР» РїРѕРґ СЌРјСѓР»СЏС‚РѕСЂ)")]
     public Renderer screenRenderer;
     public GameObject renderGameobject;
 
-    [Header("Видео геймплея (attract mode)")]
+    [Header("Р’РёРґРµРѕ РіРµР№РјРїР»РµСЏ (attract mode)")]
     public VideoPlayer videoPlayer;
     public VideoClip gameplayVideo;
     public RenderTexture videoRenderTexture;

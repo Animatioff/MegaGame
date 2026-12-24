@@ -1,8 +1,12 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using UnityEngine;
 using Debug = UnityEngine.Debug;
 
@@ -18,6 +22,11 @@ public sealed class RetroArchMuseumController : MonoBehaviour
     public Renderer screenRenderer;
     public int initialWidth  = 640;
     public int initialHeight = 480;
+
+    [Header("Звук")]
+    [Range(0f, 1f)]
+    [Tooltip("Громкость процесса RetroArch: 0 = тишина, 1 = без ослабления. Можно менять во время игры.")]
+    public float volume = 0.5f;
 
     [Header("Отладка")]
     public bool logInput = false;
@@ -126,7 +135,9 @@ video_threaded = ""true""
 video_vsync = ""true""
 pause_nonactive = ""false""
 audio_enable = ""true""
+audio_volume = ""0.000000""
 audio_driver = ""{audioDriver}""
+audio_wasapi_exclusive_mode = ""false""
 input_driver = ""{inputDriver}""
 config_save_on_exit = ""false""
 menu_driver = ""null""
@@ -210,6 +221,7 @@ input_player1_analog_dpad_mode = ""0""
         Debug.Log($"[RetroArchMuseum] RetroArch: {psi.Arguments} (DISPLAY={virtualDisplay})");
         _retroarch = Process.Start(psi);
         if (_retroarch == null) { Debug.LogError("RetroArch не запустился"); Cleanup(); _launched = false; yield break; }
+        StartCoroutine(VolumeRoutine(_retroarch));
 
         float timeout = 30f, t = 0f;
         bool inited = false;
@@ -237,6 +249,7 @@ input_player1_analog_dpad_mode = ""0""
         Debug.Log($"[RetroArchMuseum] RetroArch: {psi.Arguments}");
         _retroarch = Process.Start(psi);
         if (_retroarch == null) { Debug.LogError("RetroArch не запустился"); _launched = false; yield break; }
+        StartCoroutine(VolumeRoutine(_retroarch));
 
         _winCapture = new WinCapture();
         if (!_winCapture.IsValid) { Debug.LogError("WinCapture create failed"); Cleanup(); _launched = false; yield break; }
@@ -259,6 +272,286 @@ input_player1_analog_dpad_mode = ""0""
         Debug.Log($"[RetroArchMuseum] Захват: {_w}x{_h}");
 #endif
     }
+
+    // ───────────────────────────── Громкость ─────────────────────────────
+
+    // Аудиопоток появляется не сразу после старта процесса и может пересоздаваться
+    // (смена частоты ядром, смена устройства), а ОС может вернуть ему старую громкость.
+    // Поэтому первые секунды громкость ставится часто, затем раз в 2 с и сразу при движении слайдера.
+    private IEnumerator VolumeRoutine(Process target)
+    {
+        const float fastPhase = 15f, fastInterval = 0.1f, slowInterval = 2f;
+        int pid = target.Id;
+        float started = Time.realtimeSinceStartup, nextApply = 0f, lastVolume = -1f;
+        bool everApplied = false, warned = false;
+
+        while (_retroarch == target)
+        {
+            float now = Time.realtimeSinceStartup;
+            float v = Mathf.Clamp01(volume);
+
+            if (now >= nextApply || !Mathf.Approximately(v, lastVolume))
+            {
+                bool ok = false;
+#if UNITY_STANDALONE_LINUX || UNITY_EDITOR_LINUX
+                // Внешние утилиты вызываются в фоне, чтобы не было рывков кадра.
+                Task<bool> task = Task.Run(() => LinuxProcessVolume.Set(pid, v));
+                while (!task.IsCompleted) yield return null;
+                ok = task.Status == TaskStatus.RanToCompletion && task.Result;
+#elif UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+                try { ok = WindowsProcessVolume.Set(pid, v); }
+                catch (Exception e)
+                {
+                    if (!warned) { warned = true; Debug.LogWarning("[RetroArchMuseum] Core Audio: " + e.Message); }
+                }
+#endif
+                everApplied |= ok;
+                lastVolume = v;
+                now = Time.realtimeSinceStartup;
+                nextApply = now + (now - started < fastPhase ? fastInterval : slowInterval);
+
+                if (!everApplied && !warned && now - started > fastPhase)
+                {
+                    warned = true;
+                    Debug.LogWarning("[RetroArchMuseum] Не удалось задать громкость: аудиопоток RetroArch не найден" +
+                                     " (на Linux нужны wpctl или pactl).");
+                }
+            }
+            yield return new WaitForSecondsRealtime(fastInterval);
+        }
+    }
+
+#if UNITY_STANDALONE_LINUX || UNITY_EDITOR_LINUX
+    private static class LinuxProcessVolume
+    {
+        public static bool Set(int rootPid, float volume)
+        {
+            string vol = volume.ToString("0.000", CultureInfo.InvariantCulture);
+            HashSet<int> pids = ProcessTree(rootPid);
+
+            // PipeWire. Находит и нативные потоки (audio_driver = "pipewire"), и потоки через pipewire-pulse.
+            bool ok = false;
+            foreach (int pid in pids)
+                ok |= Run("wpctl", $"set-volume -p {pid} {vol}", out _) == 0;
+            return ok || SetViaPactl(pids, volume);
+        }
+
+        // Запасной вариант: чистый PulseAudio или система без wpctl.
+        private static bool SetViaPactl(HashSet<int> pids, float volume)
+        {
+            if (Run("pactl", "list sink-inputs", out string list) != 0) return false;
+
+            string percent = Mathf.RoundToInt(volume * 100f).ToString(CultureInfo.InvariantCulture) + "%";
+            string input = null;
+            bool ok = false;
+            foreach (string line in list.Split('\n'))
+            {
+                Match m = Regex.Match(line, @"^Sink Input #(\d+)");
+                if (m.Success) { input = m.Groups[1].Value; continue; }
+
+                m = Regex.Match(line, @"application\.process\.id = ""(\d+)""");
+                if (m.Success && input != null && int.TryParse(m.Groups[1].Value, out int pid) && pids.Contains(pid))
+                    ok |= Run("pactl", $"set-sink-input-volume {input} {percent}", out _) == 0;
+            }
+            return ok;
+        }
+
+        // Сам процесс и его потомки: retroarchBinary может быть скриптом-обёрткой или AppImage.
+        private static HashSet<int> ProcessTree(int rootPid)
+        {
+            var parents = new Dictionary<int, int>();
+            try
+            {
+                foreach (string dir in Directory.GetDirectories("/proc"))
+                {
+                    if (!int.TryParse(Path.GetFileName(dir), out int pid)) continue;
+                    try
+                    {
+                        // Формат: pid (имя) состояние ppid ...; имя может содержать пробелы и скобки.
+                        string stat = File.ReadAllText(dir + "/stat");
+                        string[] f = stat.Substring(stat.LastIndexOf(')') + 2).Split(' ');
+                        parents[pid] = int.Parse(f[1], CultureInfo.InvariantCulture);
+                    }
+                    catch { } // процесс успел завершиться
+                }
+            }
+            catch { }
+
+            var tree = new HashSet<int> { rootPid };
+            bool added = true;
+            while (added)
+            {
+                added = false;
+                foreach (var p in parents)
+                    if (tree.Contains(p.Value) && tree.Add(p.Key)) added = true;
+            }
+            return tree;
+        }
+
+        // Возвращает код выхода или -1, если утилиты нет либо она зависла.
+        private static int Run(string file, string args, out string output)
+        {
+            output = "";
+            try
+            {
+                var psi = new ProcessStartInfo
+                {
+                    FileName = file,
+                    Arguments = args,
+                    UseShellExecute = false,
+                    CreateNoWindow = true,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true
+                };
+                psi.Environment["LC_ALL"] = "C"; // вывод pactl зависит от языка системы
+                using (Process p = Process.Start(psi))
+                {
+                    if (p == null) return -1;
+                    Task<string> stdout = p.StandardOutput.ReadToEndAsync();
+                    Task<string> stderr = p.StandardError.ReadToEndAsync();
+                    if (!p.WaitForExit(2000)) { try { p.Kill(); } catch { } return -1; }
+                    if (!Task.WaitAll(new Task[] { stdout, stderr }, 1000)) return -1;
+                    output = stdout.Result;
+                    return p.ExitCode;
+                }
+            }
+            catch { return -1; }
+        }
+    }
+#endif
+
+#if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
+    private static class WindowsProcessVolume
+    {
+        private const int ERender = 0;
+        private const int DeviceStateActive = 1;
+        private const int ClsCtxAll = 23;
+
+        // Проходит по всем активным устройствам вывода: RetroArch может играть не в устройство по умолчанию.
+        public static bool Set(int pid, float volume)
+        {
+            // wpctl и pactl используют кубическую шкалу, Core Audio линейную.
+            // Приводим к кубической, чтобы слайдер звучал одинаково на обеих ОС.
+            float gain = volume * volume * volume;
+            bool ok = false;
+
+            var enumerator = (IMMDeviceEnumerator)new MMDeviceEnumerator();
+            IMMDeviceCollection devices = null;
+            try
+            {
+                if (enumerator.EnumAudioEndpoints(ERender, DeviceStateActive, out devices) != 0) return false;
+                devices.GetCount(out int count);
+                for (int i = 0; i < count; i++)
+                {
+                    if (devices.Item(i, out IMMDevice device) != 0) continue;
+                    try { ok |= SetOnDevice(device, pid, gain); }
+                    finally { Release(device); }
+                }
+            }
+            finally { Release(devices); Release(enumerator); }
+            return ok;
+        }
+
+        private static bool SetOnDevice(IMMDevice device, int pid, float gain)
+        {
+            Guid iid = typeof(IAudioSessionManager2).GUID;
+            if (device.Activate(ref iid, ClsCtxAll, IntPtr.Zero, out object managerObj) != 0) return false;
+
+            IAudioSessionEnumerator sessions = null;
+            bool ok = false;
+            try
+            {
+                if (((IAudioSessionManager2)managerObj).GetSessionEnumerator(out sessions) != 0) return false;
+                sessions.GetCount(out int count);
+                for (int i = 0; i < count; i++)
+                {
+                    if (sessions.GetSession(i, out object session) != 0) continue;
+                    try
+                    {
+                        if (((IAudioSessionControl2)session).GetProcessId(out uint sessionPid) < 0 || sessionPid != (uint)pid) continue;
+                        Guid context = Guid.Empty;
+                        ok |= ((ISimpleAudioVolume)session).SetMasterVolume(gain, ref context) == 0;
+                    }
+                    finally { Release(session); }
+                }
+            }
+            finally { Release(sessions); Release(managerObj); }
+            return ok;
+        }
+
+        private static void Release(object com)
+        {
+            if (com != null && Marshal.IsComObject(com)) Marshal.ReleaseComObject(com);
+        }
+
+        // Порядок методов в интерфейсах повторяет vtable из Windows SDK, менять его нельзя.
+
+        [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")]
+        private class MMDeviceEnumerator { }
+
+        [ComImport, Guid("A95664D2-9614-4F35-A746-DE8DB63617E6"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        private interface IMMDeviceEnumerator
+        {
+            [PreserveSig] int EnumAudioEndpoints(int dataFlow, int stateMask, out IMMDeviceCollection devices);
+        }
+
+        [ComImport, Guid("0BD7A1BE-7A1A-44DB-8397-CC5392387B5E"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        private interface IMMDeviceCollection
+        {
+            [PreserveSig] int GetCount(out int count);
+            [PreserveSig] int Item(int index, out IMMDevice device);
+        }
+
+        [ComImport, Guid("D666063F-1587-4E43-81F1-B948E807363F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        private interface IMMDevice
+        {
+            [PreserveSig] int Activate(ref Guid iid, int clsCtx, IntPtr activationParams,
+                                       [MarshalAs(UnmanagedType.IUnknown)] out object result);
+        }
+
+        [ComImport, Guid("77AA99A0-1BD6-484F-8BC7-2C654C9A9B6F"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        private interface IAudioSessionManager2
+        {
+            [PreserveSig] int GetAudioSessionControl(IntPtr sessionGuid, int flags, out IntPtr control);
+            [PreserveSig] int GetSimpleAudioVolume(IntPtr sessionGuid, int flags, out IntPtr volume);
+            [PreserveSig] int GetSessionEnumerator(out IAudioSessionEnumerator sessions);
+        }
+
+        [ComImport, Guid("E2F5BB11-0570-40CA-ACDD-3AA01277DEE8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        private interface IAudioSessionEnumerator
+        {
+            [PreserveSig] int GetCount(out int count);
+            [PreserveSig] int GetSession(int index, [MarshalAs(UnmanagedType.IUnknown)] out object session);
+        }
+
+        [ComImport, Guid("BFB7FF88-7239-4FC9-8FA2-07C950BE9C6D"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        private interface IAudioSessionControl2
+        {
+            // IAudioSessionControl
+            [PreserveSig] int GetState(out int state);
+            [PreserveSig] int GetDisplayName(out IntPtr name);
+            [PreserveSig] int SetDisplayName(IntPtr name, IntPtr context);
+            [PreserveSig] int GetIconPath(out IntPtr path);
+            [PreserveSig] int SetIconPath(IntPtr path, IntPtr context);
+            [PreserveSig] int GetGroupingParam(out Guid param);
+            [PreserveSig] int SetGroupingParam(IntPtr param, IntPtr context);
+            [PreserveSig] int RegisterAudioSessionNotification(IntPtr client);
+            [PreserveSig] int UnregisterAudioSessionNotification(IntPtr client);
+            // IAudioSessionControl2
+            [PreserveSig] int GetSessionIdentifier(out IntPtr id);
+            [PreserveSig] int GetSessionInstanceIdentifier(out IntPtr id);
+            [PreserveSig] int GetProcessId(out uint pid);
+        }
+
+        [ComImport, Guid("87CE5498-68D6-44E5-9215-6DA47EF883D8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        private interface ISimpleAudioVolume
+        {
+            [PreserveSig] int SetMasterVolume(float level, ref Guid context);
+        }
+    }
+#endif
+
+    // ─────────────────────────────── Экран ───────────────────────────────
 
     private void AssignExistingTexture()
     {

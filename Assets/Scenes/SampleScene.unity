@@ -537,6 +537,141 @@ Transform:
   - {fileID: 176116909}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &130643324
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 130643325}
+  - component: {fileID: 130643329}
+  - component: {fileID: 130643328}
+  - component: {fileID: 130643327}
+  - component: {fileID: 130643326}
+  m_Layer: 0
+  m_Name: GameRenderAtari
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &130643325
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 130643324}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.18093184, y: 0.6835668, z: 0.6835669, w: 0.18093184}
+  m_LocalPosition: {x: 0.0147, y: -0.00644, z: 0.0327}
+  m_LocalScale: {x: 0.022674745, y: 0.024825687, z: 0.016773883}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1122083390}
+  m_LocalEulerAnglesHint: {x: -60.349, y: 90, z: 90}
+--- !u!64 &130643326
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 130643324}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &130643327
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 130643324}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 280149b44e929e16b81e519dff1c2992, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp-firstpass::RetroArchMuseumController
+  retroarchBinary: retroarch
+  corePath: Assets/Retroarch/cores/nestopia_libretro.so
+  romPath: Assets/Retroarch/roms/Super Mario Bros. (World).zip
+  screenRenderer: {fileID: 130643328}
+  initialWidth: 640
+  initialHeight: 480
+  volume: 0.5
+  logInput: 0
+  virtualDisplay: :99
+--- !u!23 &130643328
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 130643324}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &130643329
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 130643324}
+  m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &158735809
 GameObject:
   m_ObjectHideFlags: 0
@@ -1833,7 +1968,6 @@ GameObject:
   - component: {fileID: 326097197}
   - component: {fileID: 326097201}
   - component: {fileID: 326097200}
-  - component: {fileID: 326097199}
   - component: {fileID: 326097198}
   m_Layer: 0
   m_Name: ScreenQuadNES
@@ -1879,25 +2013,6 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &326097199
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 326097196}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 280149b44e929e16b81e519dff1c2992, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp-firstpass::RetroArchMuseumController
-  retroarchBinary: retroarch
-  corePath: 
-  romPath: 
-  screenRenderer: {fileID: 326097200}
-  initialWidth: 640
-  initialHeight: 480
-  logInput: 0
 --- !u!23 &326097200
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -1954,6 +2069,141 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 326097196}
+  m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &338794581
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 338794582}
+  - component: {fileID: 338794586}
+  - component: {fileID: 338794585}
+  - component: {fileID: 338794584}
+  - component: {fileID: 338794583}
+  m_Layer: 0
+  m_Name: GameRender64
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &338794582
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 338794581}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.70701975, y: -0.011099921, z: -0.0110999225, w: 0.7070196}
+  m_LocalPosition: {x: -0.0227, y: 0.0098, z: 0.0327}
+  m_LocalScale: {x: 0.024594408, y: 0.024146328, z: 0.01622757}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 872212587}
+  m_LocalEulerAnglesHint: {x: 0, y: -1.799, z: 0}
+--- !u!64 &338794583
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 338794581}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &338794584
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 338794581}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 280149b44e929e16b81e519dff1c2992, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp-firstpass::RetroArchMuseumController
+  retroarchBinary: retroarch
+  corePath: Assets/Retroarch/cores/mupen64plus_next_libretro.so
+  romPath: Assets/Retroarch/roms/Zelda_OoT_One_Slot.z64
+  screenRenderer: {fileID: 338794585}
+  initialWidth: 640
+  initialHeight: 480
+  volume: 0.5
+  logInput: 0
+  virtualDisplay: :99
+--- !u!23 &338794585
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 338794581}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &338794586
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 338794581}
   m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1001 &345780645
 PrefabInstance:
@@ -2243,6 +2493,184 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 87a2e9cf071d94245a0775dfdcdadfb6, type: 3}
+--- !u!1 &399196462
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 399196463}
+  - component: {fileID: 399196468}
+  - component: {fileID: 399196467}
+  - component: {fileID: 399196466}
+  - component: {fileID: 399196465}
+  - component: {fileID: 399196464}
+  m_Layer: 0
+  m_Name: ScreenPig
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &399196463
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 399196462}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.70710677, y: -0, z: -0, w: 0.70710677}
+  m_LocalPosition: {x: 0.069429986, y: -0.27248576, z: 0.04175995}
+  m_LocalScale: {x: 0.039021585, y: 0.026732892, z: 0.015504361}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1122083390}
+  m_LocalEulerAnglesHint: {x: 90, y: -90, z: -90}
+--- !u!114 &399196464
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 399196462}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86b8326562b73c542910a9ce1bc8cfb4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ConsoleStation
+  consoleTitle: 
+  gameTitle: 
+  description: 
+  facts: 
+  seatCameraTarget: {fileID: 0}
+  cameraLookTarget: {fileID: 0}
+  screenRenderer: {fileID: 0}
+  renderGameobject: {fileID: 399196462}
+  videoPlayer: {fileID: 399196465}
+  gameplayVideo: {fileID: 32900000, guid: de351131d0c19babc8af83e61caf43eb, type: 3}
+  videoRenderTexture: {fileID: 8400000, guid: 7543e194b0dc87dc1a38ac804dce764b, type: 2}
+  videoScreenMaterial: {fileID: 2100000, guid: b0e18d3d267a8c4b7b48afb80096d880, type: 2}
+  idleScreenMaterial: {fileID: 2100000, guid: f929cc3410367e94d941557ac4b0ddb3, type: 2}
+  loopVideo: 1
+  muteVideo: 1
+--- !u!328 &399196465
+VideoPlayer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 399196462}
+  m_Enabled: 1
+  m_VideoClip: {fileID: 0}
+  m_TargetCameraAlpha: 1
+  m_TargetCamera3DLayout: 0
+  m_TargetCamera: {fileID: 0}
+  m_TargetTexture: {fileID: 0}
+  m_TimeReference: 0
+  m_TargetMaterialRenderer: {fileID: 0}
+  m_TargetMaterialProperty: <noninit>
+  m_RenderMode: 3
+  m_AspectRatio: 2
+  m_DataSource: 0
+  m_TimeUpdateMode: 2
+  m_PlaybackSpeed: 1
+  m_AudioOutputMode: 2
+  m_TargetAudioSources:
+  - {fileID: 0}
+  m_DirectAudioVolumes:
+  - 1
+  m_Url: 
+  m_EnabledAudioTracks: 01
+  m_DirectAudioMutes: 00
+  m_ControlledAudioTrackCount: 1
+  m_PlayOnAwake: 1
+  m_SkipOnDrop: 1
+  m_Looping: 0
+  m_WaitForFirstFrame: 1
+  m_FrameReadyEventEnabled: 0
+  m_VideoShaders: []
+--- !u!64 &399196466
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 399196462}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!23 &399196467
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 399196462}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &399196468
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 399196462}
+  m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &405217220
 GameObject:
   m_ObjectHideFlags: 0
@@ -2387,7 +2815,6 @@ GameObject:
   - component: {fileID: 408556184}
   - component: {fileID: 408556188}
   - component: {fileID: 408556187}
-  - component: {fileID: 408556186}
   - component: {fileID: 408556185}
   m_Layer: 0
   m_Name: ScreenQuadN64
@@ -2433,25 +2860,6 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &408556186
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 408556183}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 280149b44e929e16b81e519dff1c2992, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp-firstpass::RetroArchMuseumController
-  retroarchBinary: retroarch
-  corePath: 
-  romPath: 
-  screenRenderer: {fileID: 408556187}
-  initialWidth: 640
-  initialHeight: 480
-  logInput: 0
 --- !u!23 &408556187
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -3520,6 +3928,7 @@ Transform:
   - {fileID: 764060981}
   - {fileID: 1485908632}
   - {fileID: 326097197}
+  - {fileID: 1113672148}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &688516291 stripped
@@ -4040,7 +4449,6 @@ GameObject:
   - component: {fileID: 794705383}
   - component: {fileID: 794705387}
   - component: {fileID: 794705386}
-  - component: {fileID: 794705385}
   - component: {fileID: 794705384}
   m_Layer: 0
   m_Name: ScreenQuadAtari
@@ -4086,25 +4494,6 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &794705385
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 794705382}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 280149b44e929e16b81e519dff1c2992, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp-firstpass::RetroArchMuseumController
-  retroarchBinary: retroarch
-  corePath: Assets/Retroarch/cores/nestopia_libretro.so
-  romPath: Assets/Retroarch/roms/Super Mario Bros. (World).zip
-  screenRenderer: {fileID: 794705386}
-  initialWidth: 640
-  initialHeight: 480
-  logInput: 0
 --- !u!23 &794705386
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -4549,6 +4938,7 @@ Transform:
   - {fileID: 646318993}
   - {fileID: 1177134533}
   - {fileID: 408556184}
+  - {fileID: 338794582}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &873817990
@@ -5735,6 +6125,141 @@ Transform:
   - {fileID: 1629788802}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1113672147
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1113672148}
+  - component: {fileID: 1113672152}
+  - component: {fileID: 1113672151}
+  - component: {fileID: 1113672150}
+  - component: {fileID: 1113672149}
+  m_Layer: 0
+  m_Name: GameRenderNes
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!4 &1113672148
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1113672147}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.69718736, y: -0.118024744, z: -0.118024744, w: 0.69718736}
+  m_LocalPosition: {x: -0.0172, y: 0.0102, z: 0.032759}
+  m_LocalScale: {x: 0.023697414, y: 0.024109859, z: 0.017162176}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 668515390}
+  m_LocalEulerAnglesHint: {x: 109.21701, y: 90, z: 90}
+--- !u!64 &1113672149
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1113672147}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 0
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!114 &1113672150
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1113672147}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 280149b44e929e16b81e519dff1c2992, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp-firstpass::RetroArchMuseumController
+  retroarchBinary: retroarch
+  corePath: 
+  romPath: 
+  screenRenderer: {fileID: 1113672151}
+  initialWidth: 640
+  initialHeight: 480
+  volume: 0.5
+  logInput: 0
+  virtualDisplay: :99
+--- !u!23 &1113672151
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1113672147}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1113672152
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1113672147}
+  m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1 &1122083389
 GameObject:
   m_ObjectHideFlags: 0
@@ -5764,6 +6289,7 @@ Transform:
   m_LocalScale: {x: 50, y: 64.50999, z: 50}
   m_ConstrainProportionsScale: 0
   m_Children:
+  - {fileID: 399196463}
   - {fileID: 1063221110}
   - {fileID: 612436343}
   - {fileID: 607466735}
@@ -5771,6 +6297,7 @@ Transform:
   - {fileID: 2090790818}
   - {fileID: 694447963}
   - {fileID: 794705383}
+  - {fileID: 130643325}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1136359480
@@ -8638,9 +9165,9 @@ MonoBehaviour:
   seatCameraTarget: {fileID: 2014523386}
   cameraLookTarget: {fileID: 0}
   screenRenderer: {fileID: 326097200}
-  renderGameobject: {fileID: 326097196}
+  renderGameobject: {fileID: 1113672147}
   videoPlayer: {fileID: 0}
-  gameplayVideo: {fileID: 32900000, guid: a59f4e019eb9e754e88e0ce9f3e61b11, type: 3}
+  gameplayVideo: {fileID: 32900000, guid: eeb27aeefdae7aa6bb48faa7eaaadd74, type: 3}
   videoRenderTexture: {fileID: 8400000, guid: 5ff268a321471144398f67b5be8721b1, type: 2}
   videoScreenMaterial: {fileID: 2100000, guid: e7711dfbaa33b0e42aaba53fd7b988c4, type: 2}
   idleScreenMaterial: {fileID: 2100000, guid: f929cc3410367e94d941557ac4b0ddb3, type: 2}
@@ -9017,9 +9544,9 @@ MonoBehaviour:
   seatCameraTarget: {fileID: 42496367}
   cameraLookTarget: {fileID: 0}
   screenRenderer: {fileID: 794705386}
-  renderGameobject: {fileID: 794705382}
+  renderGameobject: {fileID: 130643324}
   videoPlayer: {fileID: 0}
-  gameplayVideo: {fileID: 32900000, guid: ef7bbaa1d8695bf499757a0aa1fe6b46, type: 3}
+  gameplayVideo: {fileID: 32900000, guid: eeb27aeefdae7aa6bb48faa7eaaadd74, type: 3}
   videoRenderTexture: {fileID: 8400000, guid: 6f8b3b5e1d3792443876e54061640754, type: 2}
   videoScreenMaterial: {fileID: 2100000, guid: be7d0f9272dc92f4c9c039fa55a94bf0, type: 2}
   idleScreenMaterial: {fileID: 2100000, guid: f929cc3410367e94d941557ac4b0ddb3, type: 2}
@@ -9051,7 +9578,7 @@ VideoPlayer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1750322970}
   m_Enabled: 1
-  m_VideoClip: {fileID: 0}
+  m_VideoClip: {fileID: 32900000, guid: 13e895ffdb0b1098b8320011e6e1cbdd, type: 3}
   m_TargetCameraAlpha: 1
   m_TargetCamera3DLayout: 0
   m_TargetCamera: {fileID: 0}
@@ -10943,7 +11470,7 @@ MonoBehaviour:
   screenRenderer: {fileID: 408556187}
   renderGameobject: {fileID: 408556183}
   videoPlayer: {fileID: 0}
-  gameplayVideo: {fileID: 32900000, guid: 6c28ea898b314f5468b4488b5c749a45, type: 3}
+  gameplayVideo: {fileID: 32900000, guid: 0e102f09330f655cebc38d3c1367af96, type: 3}
   videoRenderTexture: {fileID: 8400000, guid: 2f2e75920d7097f4795c3e69ee5f73a9, type: 2}
   videoScreenMaterial: {fileID: 2100000, guid: f91fa9ead68d44042804b488542e412d, type: 2}
   idleScreenMaterial: {fileID: 2100000, guid: f929cc3410367e94d941557ac4b0ddb3, type: 2}

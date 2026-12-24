@@ -3,10 +3,10 @@ using UnityEngine;
 [RequireComponent(typeof(CharacterController))]
 public class PlayerController : MonoBehaviour
 {
-    [Header("Движение")]
+    [Header("Р”РІРёР¶РµРЅРёРµ")]
     public float walkSpeed = 3f;
 
-    [Header("Гравитация")]
+    [Header("Р“СЂР°РІРёС‚Р°С†РёСЏ")]
     public float gravity = -19.62f;
 
     public bool CanMove { get; set; } = false;
